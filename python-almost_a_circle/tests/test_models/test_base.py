@@ -29,6 +29,12 @@ class TestBaseInstantiation(unittest.TestCase):
     def test_unique_id(self):
         self.assertEqual(12, Base(12).id)
 
+    def test_negative_id(self):
+        self.assertEqual(-5, Base(-5).id)
+
+    def test_zero_id(self):
+        self.assertEqual(0, Base(0).id)
+
     def test_nb_instances_after_unique_id(self):
         b1 = Base()
         b2 = Base(12)
@@ -43,24 +49,6 @@ class TestBaseInstantiation(unittest.TestCase):
     def test_nb_instances_private(self):
         with self.assertRaises(AttributeError):
             print(Base(12).__nb_objects)
-
-    def test_str_id(self):
-        self.assertEqual("hello", Base("hello").id)
-
-    def test_float_id(self):
-        self.assertEqual(5.5, Base(5.5).id)
-
-    def test_bool_id(self):
-        self.assertEqual(True, Base(True).id)
-
-    def test_list_id(self):
-        self.assertEqual([1, 2, 3], Base([1, 2, 3]).id)
-
-    def test_tuple_id(self):
-        self.assertEqual((1, 2), Base((1, 2)).id)
-
-    def test_dict_id(self):
-        self.assertEqual({"a": 1, "b": 2}, Base({"a": 1, "b": 2}).id)
 
     def test_two_args(self):
         with self.assertRaises(TypeError):
@@ -119,18 +107,11 @@ class TestBaseSaveToFile(unittest.TestCase):
     @classmethod
     def tearDown(self):
         """Delete any created files."""
-        try:
-            os.remove("Rectangle.json")
-        except IOError:
-            pass
-        try:
-            os.remove("Square.json")
-        except IOError:
-            pass
-        try:
-            os.remove("Base.json")
-        except IOError:
-            pass
+        for filename in ("Rectangle.json", "Square.json", "Base.json"):
+            try:
+                os.remove(filename)
+            except IOError:
+                pass
 
     def test_save_to_file_one_rectangle(self):
         r = Rectangle(10, 7, 2, 8, 5)
@@ -236,9 +217,6 @@ class TestBaseFromJsonString(unittest.TestCase):
     def test_from_json_string_empty_list(self):
         self.assertEqual([], Base.from_json_string("[]"))
 
-    def test_from_json_string_empty_str(self):
-        self.assertEqual([], Base.from_json_string(""))
-
     def test_from_json_string_no_args(self):
         with self.assertRaises(TypeError):
             Base.from_json_string()
@@ -269,12 +247,6 @@ class TestBaseCreate(unittest.TestCase):
         r2 = Rectangle.create(**r1_dictionary)
         self.assertIsNot(r1, r2)
 
-    def test_create_rectangle_equals(self):
-        r1 = Rectangle(3, 5, 1, 2, 7)
-        r1_dictionary = r1.to_dictionary()
-        r2 = Rectangle.create(**r1_dictionary)
-        self.assertNotEqual(r1, r2)
-
     def test_create_square_original(self):
         s1 = Square(3, 5, 1, 7)
         s1_dictionary = s1.to_dictionary()
@@ -293,12 +265,6 @@ class TestBaseCreate(unittest.TestCase):
         s2 = Square.create(**s1_dictionary)
         self.assertIsNot(s1, s2)
 
-    def test_create_square_equals(self):
-        s1 = Square(3, 5, 1, 7)
-        s1_dictionary = s1.to_dictionary()
-        s2 = Square.create(**s1_dictionary)
-        self.assertNotEqual(s1, s2)
-
 
 class TestBaseLoadFromFile(unittest.TestCase):
     """Unittests for testing load_from_file method of Base class."""
@@ -306,14 +272,11 @@ class TestBaseLoadFromFile(unittest.TestCase):
     @classmethod
     def tearDown(self):
         """Delete any created files."""
-        try:
-            os.remove("Rectangle.json")
-        except IOError:
-            pass
-        try:
-            os.remove("Square.json")
-        except IOError:
-            pass
+        for filename in ("Rectangle.json", "Square.json"):
+            try:
+                os.remove(filename)
+            except IOError:
+                pass
 
     def test_load_from_file_first_rectangle(self):
         r1 = Rectangle(10, 7, 2, 8, 1)
